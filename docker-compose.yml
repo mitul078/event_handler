@@ -1,0 +1,44 @@
+services:
+    mongodb:
+        container_name: mongodb_eventhandler
+        image: mongo:latest
+        ports:
+            - "27017:27017"
+        volumes:
+            - mongo_data:/data/db
+        environment:
+            MONGO_INITDB_ROOT_USERNAME: ${MONGODB_USERNAME}
+            MONGO_INITDB_ROOT_PASSWORD: ${MONGODB_PASSWORD}
+
+        healthcheck:
+            test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+            interval: 10s
+            timeout: 10s
+            retries: 5
+
+        restart: unless-stopped
+
+        networks:
+            - eventhandler_network
+
+    redis:
+        container_name: redis_eventhandler
+        image: redis:alpine
+        ports:
+            - "6379:6379"
+        command: redis-server --appendonly yes
+        restart: unless-stopped
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+        volumes:
+            - redis_data:/data
+        networks:
+            - eventhandler_network
+
+networks:
+    eventhandler_network:
+        driver: bridge
+
+volumes: 
+    mongo_data:
+    redis_data:

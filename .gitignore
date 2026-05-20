@@ -1,0 +1,4 @@
+.env
+*/.env
+services/**/.env
+services/**/node_modules
